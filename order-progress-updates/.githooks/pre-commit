@@ -1,0 +1,18 @@
+#!/bin/sh
+# Pre-commit hook: Biome linting on staged files
+# Install: git config core.hooksPath .githooks
+
+set -e
+
+echo "Running Biome linting on staged files..."
+
+if ! npx biome check --staged --no-errors-on-unmatched 2>/dev/null; then
+  echo ""
+  echo "❌ Linting failed. Fix with:"
+  echo "   npm run lint      # Auto-fix all issues"
+  echo "   npm run format    # Format only"
+  exit 1
+fi
+
+echo "✓ Linting passed"
+exit 0

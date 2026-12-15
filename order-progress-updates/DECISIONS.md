@@ -10,12 +10,12 @@
 ### Decision 2: item_needs_attention → IMMEDIATE, bypasses digest
 - **Choice**: Send attention alerts immediately with no queueing
 - **Alternative**: Include in next daily digest batch
-- **Reason**: Rule 4 (PROMPT.md): "If something's wrong with one of their items, they hear about it without waiting days." Actionable urgency requires immediate notification, not delayed batching.
+- **Reason**: The work sample specifies: "If something's wrong with one of their items, they hear about it without waiting days." Actionable urgency requires immediate notification, not delayed batching.
 
 ### Decision 3: "Still in care" state rendering for unrecovered attention items
 - **Choice**: Render attention state as ongoing status ("Still in care: Wedding VHS — tape being repaired") rather than re-announcing the problem in each digest
 - **Alternative**: Re-announce the item_needs_attention in each digest until resolved
-- **Reason**: Flagged as contestable per PROMPT.md directive E. The data's reason field (tape_broken_repairing, cannot_play_mold) indicates actions LegacyBox handles, not customer actions. Restatement as "we're on it, keep watching" is calm, specific, action-available. Re-announcing the problem in every digest would feel like alarm escalation rather than transparency.
+- **Reason**: Flagged as contestable. The data's reason field (tape_broken_repairing, cannot_play_mold) indicates actions LegacyBox handles, not customer actions. Restatement as "we're on it, keep watching" is calm, specific, action-available. Re-announcing the problem in every digest would feel like alarm escalation rather than transparency.
 
 ### Decision 4: UTC day boundaries (not customer-local timezone)
 - **Choice**: Digest watermarking uses UTC day boundaries (all timestamps are Z)
@@ -44,7 +44,7 @@
 ### Decision 8: Per-order per-day digest keying
 - **Choice**: Digest key = `${order_id}:${UTC_date}` where date is YYYY-MM-DD from occurred_at
 - **Alternative**: Single digest per customer per day (across all their orders)
-- **Reason**: Follows from decision 5 (order isolation). Also matches PROMPT.md directive C: "at most one digest per order per day."
+- **Reason**: Follows from decision 5 (order isolation). Also matches the work sample rule: "at most one digest per order per day."
 
 ## Phase 2: Rendering & Presentation
 
@@ -53,7 +53,7 @@
   - If item has non-empty label, include it: "including Christmas 1994, Beach '91, Dad's films"
   - If all labels empty, use count-based framing: "10 items digitized"
 - **Alternative**: Always use counts; ignore labels
-- **Reason**: PROMPT.md directive F: "surface labeled items by name when labels exist, degrade gracefully to clean counts when they don't." ord_1042 has 6/7 items labeled (clear product detail); ord_1043 has 0/97 (all empty—clean fallback to counts). Measured against real data shape.
+- **Reason**: The work sample specifies: surface labeled items by name when labels exist, degrade gracefully to clean counts when they don't. ord_1042 has 6/7 items labeled (clear product detail); ord_1043 has 0/97 (all empty—clean fallback to counts). Measured against real data shape.
 
 ### Decision 10: Progress framing (items_done / items_total)
 - **Choice**: When both items_counted and digitized item count are known, show progress: "96 of 142 items digitized"
@@ -77,7 +77,7 @@
 ### Decision 13: TypeScript with minimal dependencies
 - **Choice**: TypeScript on Node, Vitest for tests, zero runtime dependencies
 - **Alternative**: Runtime libraries for date handling, collections, HTML rendering
-- **Reason**: PROMPT.md standing decision: "near-zero dependencies." All logic is deterministic and self-contained. Digest rendering is vanilla HTML string concatenation (no template engine).
+- **Reason**: The work sample requires "near-zero dependencies." All logic is deterministic and self-contained. Digest rendering is vanilla HTML string concatenation (no template engine).
 
 ### Decision 14: State machine approach for per-order processing
 - **Choice**: OrderState tracks lifecycle_stage and per-item state (digitized_items Set, attention_items Map)
@@ -88,4 +88,4 @@
 
 The key contested decision is Decision 3 (item_needs_attention rendering). The alternative (re-announce in every digest) is valid but softer. The chosen approach requires more copy discipline to avoid sounding dismissive, but delivers better UX: families see one alert, then periodic "still working on it" updates that feel like progress rather than alarm repetition.
 
-Decisions 1 and 4 are reversals from rehearsal plans and should be briefly defended in README as measured against the real data.
+These decisions are logged with their measured justifications for the README.

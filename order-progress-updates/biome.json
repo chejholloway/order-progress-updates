@@ -1,0 +1,76 @@
+{
+  "$schema": "https://biomejs.dev/schemas/1.8.3/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true,
+    "defaultBranch": "main"
+  },
+  "files": {
+    "ignoreUnknown": false,
+    "ignore": ["node_modules", "dist", "output", "*.js", "*.d.ts", ".git"]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100,
+    "lineEnding": "lf"
+  },
+  "javascript": {
+    "formatter": {
+      "enabled": true,
+      "indentWidth": 2,
+      "quoteStyle": "double",
+      "jsxQuoteStyle": "double",
+      "trailingCommas": "es5",
+      "arrowParentheses": "asNeeded",
+      "bracketSpacing": true,
+      "bracketSameLine": false,
+      "semicolons": "asNeeded"
+    }
+  },
+  "json": {
+    "formatter": {
+      "enabled": true,
+      "indentWidth": 2,
+      "trailingCommas": "none"
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "correctness": {
+        "all": true
+      },
+      "style": {
+        "all": true,
+        "useConst": "error",
+        "useTemplate": "warn",
+        "noCommaOperator": "error",
+        "noNonNullAssertion": "warn",
+        "noDefaultExport": "off",
+        "useNamingConvention": "off",
+        "useNodejsImportProtocol": "off"
+      },
+      "suspicious": {
+        "all": true,
+        "noDebugger": "error",
+        "noConsoleLog": "off",
+        "noFallthroughSwitchClause": "error",
+        "noMisleadingCharacterClass": "error"
+      },
+      "correctness": {
+        "noNodejsModules": "off"
+      },
+      "performance": {
+        "all": true
+      },
+      "nursery": {
+        "all": false
+      }
+    },
+    "ignore": ["node_modules", "dist", "output"]
+  }
+}
