@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Build & generated
+dist/
+.turbo/
+.next/
+out/
+
+# Testing
+coverage/
+.vitest/
+*.lcov
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Reference implementations (not submitted)
+speedrun/
+
+# Keep these tracked:
+# - src/
+# - tests/
+# - data/events.json (input data)
+# - output/digests/ (rendered HTML)
+# - .claude/ (config)
+# - README.md
+# - DECISIONS.md
+# - LEGACYBOX_PRODUCT_BRIEF.md
+# - package.json (once created)
+# - tsconfig.json (once created)
+# - vitest.config.ts (once created)
