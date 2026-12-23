@@ -83,11 +83,19 @@ export class DigestRenderer {
       recoveryHtml += "</p>"
     }
 
+    const reasonCodeMap: Record<string, string> = {
+      tape_broken_repairing: "cassette damage - we are repairing it",
+      cannot_play_mold: "mold or deterioration - we are treating it",
+      film_degraded: "film degradation - we are restoring it",
+      water_damage: "water damage - we are restoring it",
+    }
+
     let attentionStatus = ""
     for (const [itemId, reason] of metadata.attention_items) {
       if (!digitizedToday.has(itemId)) {
         const label = itemLabels.get(itemId) || "An item"
-        attentionStatus += `<p><strong>Still in care:</strong> ${label} (${reason}).</p>`
+        const humanReason = reasonCodeMap[reason] || reason
+        attentionStatus += `<p><strong>Still in care:</strong> ${label} (${humanReason}).</p>`
       }
     }
 

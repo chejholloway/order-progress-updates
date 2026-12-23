@@ -176,6 +176,13 @@ export class NotificationEngine {
   }
 
   private getBodyForEvent(event: Event, order: OrderState): string {
+    const reasonCodeMap: Record<string, string> = {
+      tape_broken_repairing: "cassette damage - we are repairing it",
+      cannot_play_mold: "mold or deterioration - we are treating it",
+      film_degraded: "film degradation - we are restoring it",
+      water_damage: "water damage - we are restoring it",
+    }
+
     switch (event.type) {
       case "box_received":
         return "We have received your box and will begin processing."
@@ -184,9 +191,10 @@ export class NotificationEngine {
         const total = Object.values(counts).reduce((a, b) => a + b, 0)
         return `We counted ${total} items in your order.`
       case "item_needs_attention":
-        const reason = event.data.reason as string
+        const reasonCode = event.data.reason as string
+        const humanReason = reasonCodeMap[reasonCode] || reasonCode
         const label = (event.data.label as string) || "An item"
-        return `${label} needs attention: ${reason}. We are working on it.`
+        return `${label} needs attention: ${humanReason}. We are working on it.`
       case "order_quality_checked":
         return "Your items have passed quality review."
       case "order_ready":
