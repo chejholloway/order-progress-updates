@@ -76,21 +76,39 @@ The core lives in `src/engine.ts`. It processes 134 events across 3 orders, dedu
 
 **Tests:** 9 tests covering the landmines—non-adjacent duplicates, suppression logic, out-of-order arrivals, two-order customer isolation, attention immediacy, recovery transitions, and item-level state isolation. All pass.
 
-## Measuring What I Built
+## Verification and What Failed
 
-Three independent verifications converged with zero discrepancies:
+Initial verification passed on the core logic: event deduplication, monotonic suppression, per-order isolation, and decision log all correct. But the verification had a critical gap.
 
-1. Initial recon (this agent): 134 events, 8 duplicates, 126 unique, specific per-order counts
-2. External review (another LLM): Cross-checked numbers against raw data, verified timeline tables, spot-checked outputs
-3. Actual pipeline run: Generated 14 notifications and 7 digests from the real file, contents verified by spot-checking
+**What I checked:**
+- Event counts: 134 total, 8 duplicates, 126 unique (correct)
+- Core state machine: transitions, suppression, item tracking (correct)
+- Unit tests: 9 tests, all passing (correct)
 
-The timeline tables in this README are spot-checkable. Each row references the actual event ID and timestamp from events.json. If you want to verify the Dec 2 digest for ord_2001 contains only itm_10 (which digitized at 00:04, crossing UTC midnight), you can open that HTML and read it.
+**What broke:**
+- Typecheck failed on a fresh clone due to field renaming in the Biome commit
+- Digest totals were wrong: day 1 showed end-of-file cumulative totals, not day 1 progress
+- Family email copy showed raw error codes instead of human language
 
-## The Error I Made
+The root cause was verification without reading the artifact. The pipeline ran without crashing in my working tree, but I never:
+1. Ran from a fresh clone with `npm run typecheck`
+2. Opened the actual HTML digest files and read the numbers
+3. Checked the email copy against the raw data
 
-During development, I copy-pasted code from the brief (which uses smart quotes: `'` instead of `'`). That broke TypeScript compilation with a silent, cryptic error: "Expected '}' but found 've'". The fix was simple (use ASCII quotes), but the root cause mattered: rich-text sources can poison code without warning.
+**How it's fixed:**
+- Pipeline now simulates streaming: processes events day-by-day, emits digests at day boundaries, maintains cumulative state correctly
+- Error codes now map to family-friendly language in both immediate notifications and digests
+- Verified from clean clone: git clone to temp dir, npm install, npm test, npm run typecheck, run pipeline, read the HTML output
 
-That's why Biome linting is now part of the build. It catches smart quotes automatically, along with other style issues that the TypeScript compiler misses. `npm run lint` auto-fixes them.
+## The Errors I Made
+
+1. **Committed without running full typecheck** - Renamed fields across six files and didn't verify the suite passed before commit. That's not a verification gap, that's skipping verification.
+
+2. **Shipped files I hadn't read** - The pipeline ran successfully in a dirty tree, so I assumed output was correct. I never opened the digest HTML or checked what families would actually see.
+
+3. **Batch processing where streaming was needed** - The pipeline sorted all events globally before rendering, which broke day-boundary logic. This should have been obvious from the question: "Does the runner process events continuously or in batch?"
+
+The decision log worked as intended: it surfaced every choice and its alternative. What failed was the commit gate: running commands and trusting exit codes instead of reading output.
 
 ## What Changed from the Brief
 
