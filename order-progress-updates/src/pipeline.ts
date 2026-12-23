@@ -14,32 +14,27 @@ export async function runPipeline(eventsFile: string, outputDir: string): Promis
   const renderer = new DigestRenderer()
 
   const metadataMap: Map<string, DigestMetadata> = new Map()
-  const orders: Set<string> = new Set()
 
+  const orders: Map<string, Event[]> = new Map()
   for (const event of events) {
-    orders.add(event.order_id)
+    if (!orders.has(event.order_id)) {
+      orders.set(event.order_id, [])
+    }
+    orders.get(event.order_id)!.push(event)
   }
 
-  for (const orderId of orders) {
-    const orderEvents = events.filter(e => e.order_id === orderId)
-
-    let itemsCounted = 0
-    let itemsCountedData = null
-    const digitizedItems: Set<string> = new Set()
-    const attentionItems: Map<string, string> = new Map()
-
+  for (const [orderId, orderEvents] of orders) {
     const sorted = orderEvents.sort((a, b) => {
       return new Date(a.occurred_at).getTime() - new Date(b.occurred_at).getTime()
     })
+
+    let itemsCounted = 0
+    const attentionItems: Map<string, string> = new Map()
 
     for (const event of sorted) {
       if (event.type === "items_counted") {
         const counts = event.data.counts as Record<string, number>
         itemsCounted = Object.values(counts).reduce((a, b) => a + b, 0)
-        itemsCountedData = counts
-      } else if (event.type === "item_digitized") {
-        const itemId = event.data.item_id as string
-        digitizedItems.add(itemId)
       } else if (event.type === "item_needs_attention") {
         const itemId = event.data.item_id as string
         const reason = event.data.reason as string
@@ -47,13 +42,37 @@ export async function runPipeline(eventsFile: string, outputDir: string): Promis
       }
     }
 
-    metadataMap.set(orderId, {
-      orderId,
-      date: "",
-      items_counted: itemsCounted || null,
-      digitizedItems,
-      attentionItems,
-    })
+    const eventsByDay: Map<string, Event[]> = new Map()
+    for (const event of sorted) {
+      const day = event.occurred_at.split("T")[0]
+      if (!eventsByDay.has(day)) {
+        eventsByDay.set(day, [])
+      }
+      eventsByDay.get(day)!.push(event)
+    }
+
+    let cumulativeDigitized: Set<string> = new Set()
+
+    for (const day of Array.from(eventsByDay.keys()).sort()) {
+      const dayEvents = eventsByDay.get(day)!
+
+      for (const event of dayEvents) {
+        if (event.type === "item_digitized") {
+          const itemId = event.data.item_id as string
+          cumulativeDigitized.add(itemId)
+        }
+      }
+
+      const digestKey = `${orderId}:${day}`
+
+      metadataMap.set(digestKey, {
+        order_id: orderId,
+        date: day,
+        items_counted: itemsCounted || null,
+        digitized_items: cumulativeDigitized,
+        attention_items: attentionItems,
+      })
+    }
   }
 
   if (!fs.existsSync(outputDir)) {
